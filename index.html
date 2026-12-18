@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four Beasts Duel — Card Game</title>
+<style>body{margin:0;font-family:system-ui;background:linear-gradient(160deg,#0b1026,#1b2a52);color:#fff;min-height:100vh}
+h1{text-align:center;margin:14px;font-size:26px;letter-spacing:1px}
+#hud{display:flex;justify-content:space-around;font-size:18px;margin:8px}
+.bar{height:14px;background:#333;border-radius:7px;overflow:hidden;width:38vw}
+.fill{height:100%;background:linear-gradient(90deg,#ff5a5a,#ffb35a);transition:width .4s}
+#field{display:flex;justify-content:center;gap:14px;min-height:150px;margin:10px}
+.card{width:104px;height:146px;border-radius:12px;padding:8px;box-sizing:border-box;cursor:pointer;transition:transform .2s;box-shadow:0 6px 18px #0008}
+.card:hover{transform:translateY(-8px) scale(1.04)}
+.atk{background:linear-gradient(160deg,#3b6fe0,#16295e)}.def{background:linear-gradient(160deg,#2fa36b,#0f3d27)}
+.heal{background:linear-gradient(160deg,#e0a83b,#5e3d16)}.sp{background:linear-gradient(160deg,#9b3be0,#3d165e)}
+.card b{font-size:15px}.card .e{font-size:38px;text-align:center;margin:10px}
+.card small{display:block;opacity:.9}
+#hand{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:10px}
+#log{text-align:center;min-height:28px;font-size:17px}
+button{display:block;margin:8px auto;padding:10px 26px;font-size:16px;border:0;border-radius:24px;background:#ffb35a;cursor:pointer}
+.disabled{opacity:.45;pointer-events:none}</style></head><body>
+<h1>🐉 Four Beasts Duel</h1>
+<div id="hud"><div>You <span id="php">30</span><div class="bar"><div class="fill" id="pf"></div></div></div>
+<div>Enemy <span id="ehp">30</span><div class="bar"><div class="fill" id="ef"></div></div></div></div>
+<div id="log">Play a card! First to reduce the foe to 0 wins. Energy: <b id="en">3</b></div>
+<div id="field"></div><div id="hand"></div>
+<button id="end">End Turn</button>
+<script>
+const DECK=[
+{n:"Azure Dragon",e:"🐉",t:"atk",c:2,v:7,d:"Deal 7 damage"},
+{n:"Vermilion Bird",e:"🔥",t:"atk",c:1,v:4,d:"Deal 4 damage"},
+{n:"White Tiger",e:"🐯",t:"atk",c:3,v:10,d:"Deal 10 damage"},
+{n:"Black Tortoise",e:"🐢",t:"def",c:1,v:6,d:"Gain 6 shield"},
+{n:"Golden Shield",e:"🛡️",t:"def",c:2,v:10,d:"Gain 10 shield"},
+{n:"Spirit Pill",e:"💊",t:"heal",c:1,v:5,d:"Heal 5 HP"},
+{n:"Thunder Strike",e:"⚡",t:"sp",c:2,v:5,d:"5 dmg + draw 1"},
+{n:"Qi Surge",e:"🌀",t:"sp",c:0,v:2,d:"Gain 2 energy"}];
+let php=30,ehp=30,psh=0,esh=0,en=3,hand=[],over=false;
+const $=id=>document.getElementById(id);
+function draw(n){for(let i=0;i<n;i++)hand.push(DECK[Math.floor(Math.random()*DECK.length)])}
+function render(){
+ $("php").textContent=php+(psh?" (🛡"+psh+")":"");$("ehp").textContent=ehp+(esh?" (🛡"+esh+")":"");
+ $("pf").style.width=Math.max(0,php/30*100)+"%";$("ef").style.width=Math.max(0,ehp/30*100)+"%";
+ $("en").textContent=en;
+ $("hand").innerHTML=hand.map((c,i)=>`<div class="card ${c.t} ${c.c>en?'disabled':''}" onclick="play(${i})"><b>${c.n}</b><div class="e">${c.e}</div><small>Cost ${c.c} ⚡</small><small>${c.d}</small></div>`).join("");
+}
+function dmg(side,v){if(side==="e"){let a=Math.min(esh,v);esh-=a;ehp-=v-a}else{let a=Math.min(psh,v);psh-=a;php-=v-a}}
+function check(){if(ehp<=0){over=true;$("log").innerHTML="🏆 Victory! <button onclick='location.reload()'>Play again</button>"}else if(php<=0){over=true;$("log").innerHTML="💀 Defeat. <button onclick='location.reload()'>Retry</button>"}}
+function play(i){if(over)return;const c=hand[i];if(c.c>en)return;en-=c.c;hand.splice(i,1);
+ if(c.t==="atk")dmg("e",c.v);else if(c.t==="def")psh+=c.v;else if(c.t==="heal")php=Math.min(30,php+c.v);
+ else if(c.n==="Thunder Strike"){dmg("e",5);draw(1)}else en+=2;
+ $("log").textContent="You played "+c.n+"!";$("field").innerHTML=`<div class="card ${c.t}"><b>${c.n}</b><div class="e">${c.e}</div></div>`;
+ render();check();}
+$("end").onclick=()=>{if(over)return;let acts=2+Math.floor(Math.random()*2);
+ for(let i=0;i<acts;i++){const c=DECK[Math.floor(Math.random()*DECK.length)];
+  if(c.t==="atk")dmg("p",c.v);else if(c.t==="def")esh+=c.v;else if(c.t==="heal")ehp=Math.min(30,ehp+c.v);else dmg("p",4);
+  $("log").textContent="Enemy played "+c.n+"!";}
+ en=3;draw(2);if(hand.length>7)hand=hand.slice(-7);render();check();};
+draw(5);render();
+</script></body></html>
