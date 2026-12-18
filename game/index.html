@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four Beasts Duel — elemental card battler</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<main id="stage" aria-label="Four Beasts Duel game">
+  <div id="backdrop"></div>
+  <canvas id="fx"></canvas>
+
+  <header id="enemy-bar">
+    <div class="portrait enemy-portrait"><img src="assets/qilin.jpg" alt="Qilin"><span class="portrait-ring"></span></div>
+    <div class="fighter-info">
+      <div class="fighter-name">QILIN, THE FIFTH BEAST <span id="enemy-status" class="status-pips"></span></div>
+      <div class="hp-track"><div id="enemy-hp-fill" class="hp-fill enemy-fill"></div><span id="enemy-hp-text" class="hp-text"></span></div>
+    </div>
+    <div id="intent" title="Enemy intent: what it will do next turn"></div>
+    <div id="enemy-hand" aria-label="Opponent hand"></div>
+  </header>
+
+  <section id="arena">
+    <div id="arena-emblem">四<br>神<br>獸</div>
+    <div id="played-slot"></div>
+    <div id="banner"></div>
+    <div id="log"></div>
+  </section>
+
+  <footer id="player-bar">
+    <div class="portrait player-portrait"><img src="assets/wood.jpg" alt="Azure Dragon"><span class="portrait-ring"></span></div>
+    <div class="fighter-info">
+      <div class="fighter-name">YOU · BEAST TAMER <span id="player-status" class="status-pips"></span></div>
+      <div class="hp-track"><div id="player-hp-fill" class="hp-fill player-fill"></div><span id="player-hp-text" class="hp-text"></span></div>
+      <div id="energy-row"></div>
+    </div>
+    <div id="meters">
+      <div id="combo-meter"></div>
+      <div id="resonance-meter"></div>
+      <div id="deck-counts"></div>
+    </div>
+    <button id="end-turn">END TURN<br><small>Space</small></button>
+  </footer>
+
+  <section id="hand" aria-label="Your hand"></section>
+
+  <div id="title-screen" class="overlay">
+    <div class="title-beasts"><span class="tb wood"><img src="assets/wood.jpg" alt="Azure Dragon"></span><span class="tb fire"><img src="assets/fire.jpg" alt="Vermilion Bird"></span><span class="tb metal"><img src="assets/metal.jpg" alt="White Tiger"></span><span class="tb water"><img src="assets/water.jpg" alt="Black Tortoise"></span></div>
+    <h1>FOUR BEASTS<br><span>DUEL</span></h1>
+    <p class="tagline">Chain the elements — Wood ◆ feeds Fire ▲ feeds Metal ● feeds Water ■ —<br>resonate in escalating chains, counter its telegraphed intent,<br>and draft boons as the Qilin awakens through three phases.</p>
+    <div class="difficulty-row" role="group" aria-label="Difficulty">
+      <button data-diff="easy">EASY · 62 HP</button>
+      <button data-diff="normal" class="chosen">NORMAL · 82 HP</button>
+      <button data-diff="hard">HARD · 104 HP</button>
+    </div>
+    <div class="pact-row" role="group" aria-label="Beast pact">
+      <button data-pact="dragon" class="chosen">◆ DRAGON<br><small>Resonance +1</small></button>
+      <button data-pact="phoenix">▲ PHOENIX<br><small>Burn +1</small></button>
+      <button data-pact="tiger">● TIGER<br><small>First hit +3</small></button>
+      <button data-pact="tortoise">■ TORTOISE<br><small>+4 shield/turn</small></button>
+    </div>
+    <button id="start-btn">⚔&nbsp; ENTER THE ARENA</button>
+    <p class="controls-hint">Mouse: click a card &nbsp;·&nbsp; Keys 1–8: play card &nbsp;·&nbsp; Space: end turn &nbsp;·&nbsp; M: mute</p>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div id="end-glyph">勝</div>
+    <h1 id="end-title">VICTORY</h1>
+    <p id="end-sub"></p>
+    <div id="end-stats"></div>
+    <button id="again-btn">↻&nbsp; DUEL AGAIN</button>
+  </div>
+
+  <div id="draft-screen" class="overlay hidden">
+    <div id="draft-glyph">選</div>
+    <h1 id="draft-title">CHOOSE A BOON</h1>
+    <p id="draft-sub">The Qilin awakens — pick 1 of 3 to shape your build.</p>
+    <div id="draft-choices"></div>
+  </div>
+
+  <button id="mute-btn" title="Mute (M)">🔊</button>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
